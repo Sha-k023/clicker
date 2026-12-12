@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>魔法陣クリッカー</title>
+<meta name="claude:search" content="魔法陣をクリックして魔力を集めるクリッカー(放置系)ゲーム。魔力が1万に達すると炎・氷・雷の属性に目覚め、陣の紋様や呪文が変わる。杖や見習い魔法使いを買って魔力を自動で増やす。夜空のような紺色と金色のルーンの見た目。Cookie Clicker風。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;700&family=Noto+Sans+Runic&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topleft"><button class="mini" id="reset">最初から</button><span id="warn" role="status"></span></div>
+<div id="motes" aria-hidden="true"></div>
+<main>
+  <section class="stage">
+    <h1>魔法陣クリッカー</h1>
+    <p class="mana"><span id="mana">0</span></p>
+    <p class="rate">魔力 ・ 毎秒 <span id="cps">0</span></p>
+    <p class="rate" id="awk"><span id="awaken"></span></p>
+    <button class="mini" id="rebirth" hidden>転生する</button> <button class="mini" id="rebirth2" hidden>神秘へ転生する</button>
+    <div class="circle-wrap" id="wrap">
+      <button id="circle" aria-label="魔法陣をクリックして魔力を集める">
+        <svg viewBox="0 0 300 300" aria-hidden="true">
+          <defs><radialGradient id="auraG"><stop offset="0" style="stop-color:var(--el)" stop-opacity="0"/><stop offset=".55" style="stop-color:var(--el)" stop-opacity=".02"/><stop offset=".757" style="stop-color:var(--el)" stop-opacity=".2"/><stop offset=".9" style="stop-color:var(--el)" stop-opacity=".05"/><stop offset="1" style="stop-color:var(--el)" stop-opacity="0"/></radialGradient></defs>
+          <circle id="aura" cx="150" cy="150" r="193" fill="url(#auraG)"/>
+          <g id="sats" fill="none" stroke="#b79c62" stroke-width="1.1"></g>
+          <g fill="none" stroke="#b79c62">
+            <circle cx="150" cy="150" r="146" stroke-width="2.6" stroke="#d9c48f" class="k1"/>
+            <circle cx="150" cy="150" r="108" stroke-width="1.6" opacity=".85" class="k2"/>
+            <circle cx="150" cy="150" r="64" stroke-width="1.3" opacity=".8" class="k2"/>
+          </g>
+          <g class="spin" fill="#b79c62" font-family="'Noto Sans Runic',serif" font-size="17" text-anchor="middle" opacity=".85"><text x="150" y="30" transform="rotate(0 150 150)">ᚠ</text><text x="150" y="30" transform="rotate(45 150 150)">ᚢ</text><text x="150" y="30" transform="rotate(90 150 150)">ᚦ</text><text x="150" y="30" transform="rotate(135 150 150)">ᚨ</text><text x="150" y="30" transform="rotate(180 150 150)">ᚱ</text><text x="150" y="30" transform="rotate(225 150 150)">ᚲ</text><text x="150" y="30" transform="rotate(270 150 150)">ᚷ</text><text x="150" y="30" transform="rotate(315 150 150)">ᚹ</text></g>
+          <g class="spin rev k3" fill="none" stroke="#c9ad70" stroke-width="1.6" opacity=".9">
+            <polygon points="150,42 243.5,204 56.5,204"/>
+            <polygon points="150,258 56.5,96 243.5,96"/>
+          </g>
+          <g id="inner" fill="none" stroke="#b79c62" stroke-width="1.2"></g>
+          <g class="spin" style="animation-duration:240s">
+            <g id="eld" fill="none" stroke-width="1.5" style="stroke:var(--el)"></g>
+          <g id="growth" fill="none" stroke="#b79c62" stroke-width=".8"></g>
+          </g>
+          <g id="fin" class="gl" fill="none" stroke="#b79c62" stroke-width="1"></g>
+          <g class="spin" style="animation-duration:14s"><circle cx="150" cy="4" r="4.5" fill="#e4dfd5"/></g>
+          <g class="spin rev" style="animation-duration:23s"><circle cx="150" cy="42" r="3.2" fill="#d9c48f"/></g>
+          <circle class="breathe" cx="150" cy="150" r="7" fill="#b79c62"/>
+        </svg>
+      </button>
+    </div>
+    <p class="hint" id="chant" aria-live="polite">魔法陣をクリックして魔力を集めよう</p>
+    <div class="runes" id="runes" hidden>
+      <button class="rune" data-r="ᚠ" aria-label="フェフのルーン">ᚠ</button>
+      <button class="rune" data-r="ᛚ" aria-label="ラグズのルーン">ᛚ</button>
+      <button class="rune" data-r="ᚨ" aria-label="アンスズのルーン">ᚨ</button>
+      <button class="rune" data-r="ᛟ" aria-label="オサラのルーン">ᛟ</button>
+      <button class="rune" id="rune-el" hidden></button>
+    </div>
+  </section>
+  <aside>
+    <div class="tabs" role="tablist">
+      <button class="tab on" role="tab" data-p="shop" id="tab-shop">購入</button>
+      <button class="tab" role="tab" data-p="book" id="tab-book" hidden>呪文書</button>
+      <button class="tab" role="tab" data-p="grow" id="tab-grow" hidden>魔法陣</button>
+      <button class="tab" role="tab" data-p="eng" id="tab-eng" hidden>刻印</button>
+    </div>
+    <div class="panel" id="p-shop"><div id="qty"><button class="mini warn" data-q="1">×1</button><button class="mini" data-q="10">×10</button><button class="mini" data-q="0">最大</button></div><div class="shop" id="shop"></div></div>
+    <div class="panel" id="p-book" hidden><div id="book"></div></div>
+    <div class="panel" id="p-eng" hidden>
+      <div class="shop" id="eshop"></div>
+      <p class="gl-sub">刻む呪文(1つの呪文に2つまで)</p>
+      <select id="esel" aria-label="刻む呪文"></select>
+      <div id="eon"></div>
+      <p class="gl-note" id="enote" aria-live="polite"></p>
+    </div>
+    <div class="panel" id="p-grow" hidden>
+      <p class="gl-head"><span id="gl-n"></span><span id="gl-pips"></span></p>
+      <p class="gl-now" id="gl-now"></p>
+      <button class="item" id="gl-buy"><span class="name"></span><span class="cost"></span><span class="desc"></span></button>
+      <p class="gl-note">外枠を広げると新しい層が開き、これまでの購入に応じた紋様がそこに浮かびます。紋様はアイテムを買い進めるたびに、陣のあちこちへ自然に増えていきます。</p>
+    </div>
+    <div class="foot"><span id="status"></span><button class="mini" id="save">保存</button><button class="mini" id="export">書き出し</button><button class="mini" id="import">読み込み</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+  </aside>
+</main>
+<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dttl" hidden>
+  <div class="dbox"><h3 id="dttl">属性の覚醒</h3>
+    <p>魔力が一万に満ちた。魔法陣が応えようとしている。<br>いずれかの属性を選ばなければ、先へは進めません。<br>選んだ属性は変えられません。やり直せるのは「最初から」のときだけです。</p>
+    <div class="els" id="els"></div>
+    <p id="dnote"></p>
+    <div class="dact"><button class="mini warn" id="dgo" disabled>この属性に決める</button><button class="mini" id="dcancel" hidden>やめる</button></div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
