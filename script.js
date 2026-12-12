@@ -417,28 +417,6 @@ $('qty').addEventListener('click', e => {
   qty = +b.dataset.q; [...$('qty').children].forEach(x => x.classList.toggle('warn', x === b)); render();
 });
 $('save').addEventListener('click', () => save(true));
-$('export').addEventListener('click', () => {
-  save(false);
-  let raw = null; try{ raw = localStorage.getItem(KEY); }catch(e){}
-  if(!raw){ setStatus('書き出せるデータがありません'); return; }
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([raw], {type:'application/json'}));
-  a.download = '魔法陣セーブ_' + new Date().toLocaleDateString('sv-SE') + '.json';
-  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); setStatus('書き出しました');
-});
-$('import').addEventListener('click', () => $('file').click());
-$('file').addEventListener('change', async () => {
-  const f = $('file').files[0]; $('file').value = '';
-  if(!f) return;
-  try{
-    const text = await f.text(), d = JSON.parse(text);
-    if(!d || !Number.isFinite(d.mana) || typeof d.owned !== 'object') throw 0;
-    const old = localStorage.getItem(KEY);
-    if(old) localStorage.setItem(KEY + '-before-import', old);
-    localStorage.setItem(KEY, text);
-    noSave = true; location.reload();   // 再読み込み前の自動保存で上書きしない
-  }catch(e){ setStatus('このファイルは読み込めません'); }
-});
 // 3回押すとリセット(1回目・2回目は確認メッセージを表示)
 const RESET_MSGS = ['本当に最初からやり直しますか?', '本当に? 保存データも消えます'];
 const RESET_LABELS = ['はい', 'はい、消します'];
