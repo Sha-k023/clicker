@@ -305,7 +305,7 @@ const SPELLS = [
   // 神秘: 詠唱が非常に長く、制限時間も厳しい。途中で崩れると魔力を失う
   {id:'veil',   el:'mystic', name:'星幕', desc:'クリックも毎秒も6倍', pat:['ᛜ','ᚠ','ᛚ','ᛜ','ᚨ','ᛟ'], need:0, dur:20, cd:90, limit:3.5},
   {id:'surge',  el:'mystic', name:'奔流', desc:'魔力が奔流となって溢れ出す', pat:['ᛜ','ᚠ','ᛚ','ᛜ','ᛟ','ᚨ','ᛚ'], need:50000, dur:0, cd:120, limit:4, gain:() => perSec()*300 + clickPower()*1500},
-  {id:'oracle', el:'mystic', name:'神託', desc:'毎秒15倍', pat:['ᛜ','ᛚ','ᛟ','ᛜ','ᚨ','ᚠ','ᛜ'], need:300000, dur:12, cd:120, limit:4},
+  {id:'oracle', el:'mystic', name:'神託', desc:'毎秒15倍', pat:['ᛜ','ᛚ','ᛜ','ᛟ','ᚨ','ᚠ','ᚨ','ᛜ'], need:300000, dur:12, cd:120, limit:4},
   {id:'rift',   el:'mystic', name:'次元の裂け目', desc:'他の呪文の冷却をすべて解き、効果中の呪文を15秒延長', pat:['ᛜ','ᛟ','ᚨ','ᛜ','ᛚ','ᚠ','ᛟ','ᛜ'], need:1000000, dur:0, cd:150, limit:4.5},
 ];
 const state = {mana:0, total:0, owned:{}, spells:{}, grow:0, clicks:0, el:null, sealed:0, echo:false, ember:0, lastClick:0, charge:0, glacier:0, glacierBoost:1};
